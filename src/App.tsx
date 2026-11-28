@@ -1122,32 +1122,40 @@ export function App() {
             >
               📋 Copy Invite Link
             </button>
-            <button
-              type="button"
+            <a
+              href={"https://whatsapp.com" + encodeURIComponent(
+                "🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: " +
+                (typeof window !== "undefined" ? window.location.origin : "https://vercel.app") +
+                "/?ref=" + encodeURIComponent(prismSoulHandle || "@founder")
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => {
                 const h = prismSoulHandle || "@founder";
-                const link = `${window.location.origin}/?ref=${encodeURIComponent(h)}`;
-                const text = `🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: ${link}`;
+                const text = "🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: " + window.location.origin + "/?ref=" + encodeURIComponent(h);
                 navigator.clipboard?.writeText(text).catch(() => {});
-                window.open("https://whatsapp.com" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
               }}
-              className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
+              className="inline-flex items-center px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
             >
               💬 Share on WhatsApp ↗
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href={"https://x.com" + encodeURIComponent(
+                "One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: " +
+                (typeof window !== "undefined" ? window.location.origin : "https://vercel.app") +
+                "/?ref=" + encodeURIComponent(prismSoulHandle || "@founder")
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => {
                 const h = prismSoulHandle || "@founder";
-                const link = `${window.location.origin}/?ref=${encodeURIComponent(h)}`;
-                const text = `One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: ${link}`;
+                const text = "One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: " + window.location.origin + "/?ref=" + encodeURIComponent(h);
                 navigator.clipboard?.writeText(text).catch(() => {});
-                window.open("https://x.com" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
               }}
-              className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
             >
               𝕏 Post Launch Thread ↗
-            </button>
+            </a>
           </div>
         </div>
 

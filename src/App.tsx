@@ -162,6 +162,8 @@ export function App() {
     fetch(ep).then((r) => r.json()).then((d) => { if (d?.ratesToUsd) setLiveFxToUsd(d.ratesToUsd); }).catch(() => {});
   }, []);
   const [prismCurMenuOpen, setPrismCurMenuOpen] = useState<boolean>(false);
+  const [prismShareDrawerOpen, setPrismShareDrawerOpen] = useState<boolean>(false);
+  const [prismSharePlatform, setPrismSharePlatform] = useState<"whatsapp" | "x">("whatsapp");
   const [ambassadorLeaders, setAmbassadorLeaders] = useState<{ ambassador_handle: string; referrals_count: number }[]>([]);
   const [ecosystemMembersCount, setEcosystemMembersCount] = useState<number>(0);
   useEffect(() => {
@@ -1130,12 +1132,11 @@ export function App() {
                 const link = window.location.origin + "/?ref=" + encodeURIComponent(h);
                 const text = "🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: " + link;
                 navigator.clipboard?.writeText(text).catch(() => {});
+                setPrismSharePlatform("whatsapp");
+                setPrismShareDrawerOpen(true);
                 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
                 const waUrl = (isMobile ? "https://whatsapp.com" : "https://whatsapp.com") + encodeURIComponent(text);
-                const win = window.open(waUrl, "_blank", "noopener,noreferrer");
-                if (!win) {
-                  try { (window.top || window).location.href = waUrl; } catch { window.location.href = waUrl; }
-                }
+                window.open(waUrl, "_blank", "noopener,noreferrer");
               }}
               className="inline-flex items-center px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
             >
@@ -1149,11 +1150,10 @@ export function App() {
                 const link = window.location.origin + "/?ref=" + encodeURIComponent(h);
                 const text = "One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: " + link;
                 navigator.clipboard?.writeText(text).catch(() => {});
+                setPrismSharePlatform("x");
+                setPrismShareDrawerOpen(true);
                 const xUrl = "https://x.com" + encodeURIComponent(text);
-                const win = window.open(xUrl, "_blank", "noopener,noreferrer");
-                if (!win) {
-                  try { (window.top || window).location.href = xUrl; } catch { window.location.href = xUrl; }
-                }
+                window.open(xUrl, "_blank", "noopener,noreferrer");
               }}
               className="inline-flex items-center px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
             >
@@ -1161,6 +1161,65 @@ export function App() {
             </button>
           </div>
         </div>
+
+        {prismShareDrawerOpen && (() => {
+          const h = prismSoulHandle || "@founder";
+          const link = (typeof window !== "undefined" ? window.location.origin : "https://prism-app-store.vercel.app") + "/?ref=" + encodeURIComponent(h);
+          const msg = prismSharePlatform === "whatsapp"
+            ? `🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: ${link}`
+            : `One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: ${link}`;
+          const targetHref = prismSharePlatform === "whatsapp"
+            ? "https://whatsapp.com" + encodeURIComponent(msg)
+            : "https://x.com" + encodeURIComponent(msg);
+          return (
+            <div className="rounded-2xl bg-slate-950 border border-emerald-400/50 p-4 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-emerald-300 text-sm">
+                  {prismSharePlatform === "whatsapp" ? "💬 WhatsApp Launch Invite Copied & Ready" : "𝕏 Launch Post Copied & Ready"}
+                </strong>
+                <button
+                  type="button"
+                  onClick={() => setPrismShareDrawerOpen(false)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
+                >
+                  ✕ Close
+                </button>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 font-mono text-[11px] break-all">
+                {msg}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={targetHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold"
+                >
+                  Open {prismSharePlatform === "whatsapp" ? "WhatsApp Web" : "X (Twitter)"} Directly ↗
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(msg).catch(() => {});
+                    alert("✅ Launch message copied to clipboard!");
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer"
+                >
+                  📋 Copy Message Again
+                </button>
+                {typeof navigator !== "undefined" && typeof (navigator as any).share === "function" && (
+                  <button
+                    type="button"
+                    onClick={() => (navigator as any).share({ title: "Prism App Store", text: msg, url: link }).catch(() => {})}
+                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer"
+                  >
+                    📲 Device Share Sheet
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Filter Tabs + Search + Sort */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

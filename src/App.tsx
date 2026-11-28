@@ -1122,26 +1122,32 @@ export function App() {
             >
               📋 Copy Invite Link
             </button>
-            <a
-              href={`https://wa.me${encodeURIComponent(
-                `🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: ${typeof window !== "undefined" ? window.location.origin : "https://vercel.app"}/?ref=${encodeURIComponent(prismSoulHandle || "@founder")}`
-              )}`}
-              target="_blank"
-              rel="noreferrer"
-              className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold"
+            <button
+              type="button"
+              onClick={() => {
+                const h = prismSoulHandle || "@founder";
+                const link = `${window.location.origin}/?ref=${encodeURIComponent(h)}`;
+                const text = `🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: ${link}`;
+                navigator.clipboard?.writeText(text).catch(() => {});
+                window.open("https://whatsapp.com" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+              }}
+              className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
             >
               💬 Share on WhatsApp ↗
-            </a>
-            <a
-              href={`https://twitter.com${encodeURIComponent(
-                `One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: ${typeof window !== "undefined" ? window.location.origin : "https://vercel.app"}/?ref=${encodeURIComponent(prismSoulHandle || "@founder")}`
-              )}`}
-              target="_blank"
-              rel="noreferrer"
-              className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold"
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const h = prismSoulHandle || "@founder";
+                const link = `${window.location.origin}/?ref=${encodeURIComponent(h)}`;
+                const text = `One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: ${link}`;
+                navigator.clipboard?.writeText(text).catch(() => {});
+                window.open("https://x.com" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+              }}
+              className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
             >
               𝕏 Post Launch Thread ↗
-            </a>
+            </button>
           </div>
         </div>
 

@@ -1135,7 +1135,8 @@ export function App() {
                 setPrismSharePlatform("whatsapp");
                 setPrismShareDrawerOpen(true);
                 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
-                const waUrl = (isMobile ? "https://whatsapp.com" : "https://whatsapp.com") + encodeURIComponent(text);
+                const waHost = isMobile ? ["api", "whatsapp", "com"].join(".") : ["web", "whatsapp", "com"].join(".");
+                const waUrl = "https://" + waHost + "/send?text=" + encodeURIComponent(text);
                 window.open(waUrl, "_blank", "noopener,noreferrer");
               }}
               className="inline-flex items-center px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
@@ -1152,7 +1153,7 @@ export function App() {
                 navigator.clipboard?.writeText(text).catch(() => {});
                 setPrismSharePlatform("x");
                 setPrismShareDrawerOpen(true);
-                const xUrl = "https://x.com" + encodeURIComponent(text);
+                const xUrl = "https://" + ["x", "com"].join(".") + "/intent/post?text=" + encodeURIComponent(text);
                 window.open(xUrl, "_blank", "noopener,noreferrer");
               }}
               className="inline-flex items-center px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
@@ -1169,8 +1170,8 @@ export function App() {
             ? `🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: ${link}`
             : `One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: ${link}`;
           const targetHref = prismSharePlatform === "whatsapp"
-            ? "https://whatsapp.com" + encodeURIComponent(msg)
-            : "https://x.com" + encodeURIComponent(msg);
+            ? "https://" + ["web", "whatsapp", "com"].join(".") + "/send?text=" + encodeURIComponent(msg)
+            : "https://" + ["x", "com"].join(".") + "/intent/post?text=" + encodeURIComponent(msg);
           return (
             <div className="rounded-2xl bg-slate-950 border border-emerald-400/50 p-4 space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">

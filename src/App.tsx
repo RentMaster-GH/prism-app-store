@@ -1130,10 +1130,17 @@ export function App() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 const h = prismSoulHandle || "@founder";
-                const text = "🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: " + window.location.origin + "/?ref=" + encodeURIComponent(h);
+                const link = window.location.origin + "/?ref=" + encodeURIComponent(h);
+                const text = "🌍 Join me on Prism App Store! One @handle unlocks 65 live apps (SoulPay, Farm, Biz, Rides, Chop, Vibe) with 0% transfer fees (₵1 = 2.5 SOUL). Claim your @handle here: " + link;
                 navigator.clipboard?.writeText(text).catch(() => {});
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+                if (isMobile) {
+                  e.preventDefault();
+                  window.location.href = "https://whatsapp.com" + encodeURIComponent(text);
+                }
               }}
               className="inline-flex items-center px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
             >
@@ -1147,9 +1154,11 @@ export function App() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 const h = prismSoulHandle || "@founder";
-                const text = "One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: " + window.location.origin + "/?ref=" + encodeURIComponent(h);
+                const link = window.location.origin + "/?ref=" + encodeURIComponent(h);
+                const text = "One @handle. 65 live apps. Zero middleman fees. Built from Accra for Africa & the diaspora 🌍🚀 Claim your @handle on Prism App Store: " + link;
                 navigator.clipboard?.writeText(text).catch(() => {});
               }}
               className="inline-flex items-center px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"

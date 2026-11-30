@@ -1,3 +1,4 @@
+import { SovereignCloneGuard } from './components/SovereignCloneGuard';
 import { useFavoritesAndRecents, togglePinApp } from "./lib/favoritesStore";
 import { triggerMultiChannelInstall } from "./lib/installShield";
 import { translateAppDom } from "./lib/i18nDom";
@@ -822,7 +823,9 @@ export function App() {
   }, [activeCatalogApps, activeTab, selectedCategory, searchQuery, sortBy]);
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col">
+    <>
+      <SovereignCloneGuard />
+      <div className="min-h-screen bg-[#070b14] text-slate-100 flex flex-col">
       <AnnouncementBanner />
 
       {/* Top Navigation Bar */}
@@ -2165,6 +2168,7 @@ export function App() {
         </div>
       )}
     </div>
+    </>
   );
 }
 

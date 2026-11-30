@@ -68,7 +68,7 @@ export const SovereignCloneGuard: React.FC = () => {
   return (
     <div className="fixed inset-0 z-[2147483647] bg-slate-950/98 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center overflow-y-auto">
       {/* Giant SOUL (Sovereign Coin) Emblem filling the screen */}
-      <div className="w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-slate-50 border-8 border-amber-400 shadow-[0_0_90px_rgba(251,191,36,0.55)] flex items-center justify-center p-4 mb-6 animate-pulse">
+      <div className="w-40 h-40 sm:w-52 sm:h-52 rounded-full bg-slate-50 border-6 border-amber-400 shadow-[0_0_80px_rgba(251,191,36,0.55)] flex items-center justify-center p-3 mb-4 shrink-0 animate-pulse">
         <svg viewBox="0 0 128 128" className="w-full h-full">
           <path d="M34 10 Q64 5 94 10 L90 42 Q64 38 38 42 Z" fill="#09090b"/>
           <path d="M18 43 Q64 35 110 43 Q114 49 104 54 Q64 46 24 54 Q14 49 18 43 Z" fill="#09090b"/>
@@ -84,7 +84,7 @@ export const SovereignCloneGuard: React.FC = () => {
         </svg>
       </div>
 
-      <div className="max-w-2xl space-y-4">
+      <div className="max-w-2xl space-y-3 pb-6">
         <div className="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-extrabold tracking-wider uppercase">
           🛡️ Sovereign Intellectual Property &amp; Clone Protection
         </div>

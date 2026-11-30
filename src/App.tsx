@@ -1055,6 +1055,7 @@ export function App() {
               <span className="inline max-w-[110px] sm:max-w-none truncate">{developerUid}</span>
             </button>
 
+            <a href="?preview_clone_guard=1" title="Preview 1,000,000 SOUL Clone-License Guard" className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 whitespace-nowrap">🛡️ Clone Guard</a>
             <button
               type="button"
               onClick={handleManagerButtonClick}

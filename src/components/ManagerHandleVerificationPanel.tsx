@@ -192,6 +192,46 @@ export const ManagerHandleVerificationPanel: React.FC = () => {
     }
   };
 
+
+  const [resetTargetHandle, setResetTargetHandle] = useState("");
+  const [resetTargetPhone, setResetTargetPhone] = useState("");
+  const [resetTargetPin, setResetTargetPin] = useState("");
+  const [resettingPin, setResettingPin] = useState(false);
+
+  const resetUserHandlePin = async () => {
+    const activeSec = secret.trim() || prompt("Enter Prism App Store Manager Secret:") || "";
+    if (!activeSec) return;
+    setSecret(activeSec);
+    const h = resetTargetHandle.trim();
+    const p = resetTargetPin.trim();
+    const ph = resetTargetPhone.trim();
+    if (!h || p.length < 4 || p.length > 8) {
+      alert("Enter the user's @handle and a new 4 to 8 digit PIN.");
+      return;
+    }
+    setResettingPin(true);
+    try {
+      const r = await fetch(`${apiBase}/public/soulpay/manager/reset-handle-pin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-manager-password": activeSec },
+        body: JSON.stringify({ handle: h, phone: ph, newPin: p }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) {
+        alert(d.error || "PIN reset failed");
+        return;
+      }
+      setStatusMsg(`🔑 PIN reset for ${d.handle}! New Recovery Key: ${d.newRecoveryKey || ""}`);
+      setResetTargetHandle("");
+      setResetTargetPhone("");
+      setResetTargetPin("");
+    } catch {
+      alert("Network error resetting user PIN.");
+    } finally {
+      setResettingPin(false);
+    }
+  };
+
   const pendingAppeals = appeals.filter((a) => a.status === "PENDING");
 
   return (
@@ -218,6 +258,47 @@ export const ManagerHandleVerificationPanel: React.FC = () => {
             className="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Load Handles
+          </button>
+        </div>
+      </div>
+
+
+      {/* Manager User @Handle PIN Reset Card */}
+      <div className="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/40 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-amber-200">🔑 User @Handle PIN Reset &amp; Lockout Clear</span>
+          <span className="text-[10px] text-amber-300/80">Resets forgotten 4–8 digit PIN &amp; clears failed-attempt lockouts</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={resetTargetHandle}
+            onChange={(e) => setResetTargetHandle(e.target.value)}
+            placeholder="User @handle (e.g. @yawpoku)"
+            className="h-8 px-2.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white flex-1 min-w-[140px]"
+          />
+          <input
+            type="text"
+            value={resetTargetPhone}
+            onChange={(e) => setResetTargetPhone(e.target.value)}
+            placeholder="Link Phone (+233...) [Optional]"
+            className="h-8 px-2.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white w-44"
+          />
+          <input
+            type="password"
+            maxLength={8}
+            value={resetTargetPin}
+            onChange={(e) => setResetTargetPin(e.target.value)}
+            placeholder="New 4–8 Digit PIN"
+            className="h-8 px-2.5 rounded-lg bg-slate-950 border border-emerald-500/50 text-xs text-white w-36"
+          />
+          <button
+            type="button"
+            disabled={resettingPin}
+            onClick={resetUserHandlePin}
+            className="h-8 px-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+          >
+            {resettingPin ? "Resetting..." : "✅ Reset User PIN"}
           </button>
         </div>
       </div>

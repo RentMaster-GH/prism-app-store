@@ -30,6 +30,46 @@ export const SovereignSsoBadge: React.FC = () => {
   const [resetNewPin, setResetNewPin] = useState("");
   const [resettingUserPin, setResettingUserPin] = useState(false);
   const [resetUserMsg, setResetUserMsg] = useState("");
+  const [claimPhoneInput, setClaimPhoneInput] = useState("");
+  const [claimOtpInput, setClaimOtpInput] = useState("");
+  const [claimOtpSent, setClaimOtpSent] = useState(false);
+  const [claimOtpHint, setClaimOtpHint] = useState("");
+  const [resetOtpInput, setResetOtpInput] = useState("");
+  const [resetOtpSent, setResetOtpSent] = useState(false);
+
+  const sendOwnerPhoneOtp = async (purpose: "claim" | "reset") => {
+    const ph = (purpose === "claim" ? claimPhoneInput : resetPhoneOrKey).trim();
+    const h = handleInput.trim();
+    if (!ph || ph.replace(/\D/g, "").length < 9) {
+      const msg = "⚠️ Enter a valid mobile number (e.g. +23324XXXXXXX) first.";
+      purpose === "claim" ? setClaimOtpHint(msg) : setResetUserMsg(msg);
+      return;
+    }
+    try {
+      const r = await fetch(`${apiBase}/public/soulpay/wallet/phone-otp/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ purpose, handle: h, phone: ph }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) {
+        const err = "❌ " + (d.error || "Could not send verification code.");
+        purpose === "claim" ? setClaimOtpHint(err) : setResetUserMsg(err);
+        return;
+      }
+      const codeNote = d.verificationCode ? ` (Code: ${d.verificationCode})` : "";
+      if (purpose === "claim") {
+        setClaimOtpSent(true);
+        setClaimOtpHint("✅ Code sent to " + d.maskedPhone + codeNote);
+      } else {
+        setResetOtpSent(true);
+        setResetUserMsg("✅ Verification code sent to " + d.maskedPhone + codeNote);
+      }
+    } catch {
+      const err = "❌ Network error sending verification code.";
+      purpose === "claim" ? setClaimOtpHint(err) : setResetUserMsg(err);
+    }
+  };
 
   const handleUserForgotPinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,6 +91,7 @@ export const SovereignSsoBadge: React.FC = () => {
           handle: h,
           phone: isKey ? "" : proof,
           recoveryKey: isKey ? proof : "",
+          otpCode: resetOtpInput.trim(),
           newPin: np,
         }),
       });
@@ -339,7 +380,7 @@ export const SovereignSsoBadge: React.FC = () => {
       const r = await fetch(`${apiBase}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ handle: clean, pin: pinInput.trim(), fullName: clean }),
+        body: JSON.stringify({ handle: clean, pin: pinInput.trim(), fullName: clean, phone: claimPhoneInput.trim(), phoneOtp: claimOtpInput.trim() }),
       });
       const d = await r.json();
       if (!r.ok) {
@@ -503,6 +544,20 @@ export const SovereignSsoBadge: React.FC = () => {
                 </div>
               )}
             </div>
+            {mode === "create" && (
+              <div className="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-sky-300">📱 Recovery Phone (Optional — OTP Verified)</span>
+                  <span className="text-[10px] text-slate-400">Prevents spoofing</span>
+                </div>
+                <div className="flex gap-1.5">
+                  <input type="tel" value={claimPhoneInput} onChange={(e) => { setClaimPhoneInput(e.target.value); setClaimOtpSent(false); }} placeholder="+233 24 XXX XXXX" className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400" />
+                  <button type="button" onClick={() => sendOwnerPhoneOtp("claim")} className="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] cursor-pointer whitespace-nowrap">{claimOtpSent ? "Resend" : "Verify #"}</button>
+                </div>
+                {claimOtpSent && (<input type="text" inputMode="numeric" maxLength={6} value={claimOtpInput} onChange={(e) => setClaimOtpInput(e.target.value)} placeholder="Enter 6-digit verification code" className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-emerald-500/50 text-xs text-white focus:outline-none" />)}
+                {claimOtpHint && <p className="text-[11px] text-emerald-300">{claimOtpHint}</p>}
+              </div>
+            )}
             <input
               type="password"
               inputMode="numeric"
@@ -533,13 +588,11 @@ export const SovereignSsoBadge: React.FC = () => {
                     <p className="text-[11px] text-slate-300 leading-snug">
                       Enter your <strong>registered phone number</strong> (or 12-char Recovery Key) and choose a new PIN:
                     </p>
-                    <input
-                      type="text"
-                      value={resetPhoneOrKey}
-                      onChange={(e) => setResetPhoneOrKey(e.target.value)}
-                      placeholder="Registered Phone (+233...) or SOV-XXXX-..."
-                      className="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
-                    />
+                    <div className="flex gap-1.5">
+                      <input type="text" value={resetPhoneOrKey} onChange={(e) => { setResetPhoneOrKey(e.target.value); setResetOtpSent(false); }} placeholder="Registered Phone (+233...) or SOV-XXXX-..." className="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400" />
+                      {!/^SOV-/i.test(resetPhoneOrKey.trim()) && (<button type="button" onClick={() => sendOwnerPhoneOtp("reset")} className="px-2.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-slate-950 font-extrabold text-[11px] cursor-pointer whitespace-nowrap">{resetOtpSent ? "Resend" : "Send Code"}</button>)}
+                    </div>
+                    {resetOtpSent && !/^SOV-/i.test(resetPhoneOrKey.trim()) && (<input type="text" inputMode="numeric" maxLength={6} value={resetOtpInput} onChange={(e) => setResetOtpInput(e.target.value)} placeholder="Enter 6-digit OTP sent to owner's phone" className="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-sky-500/50 text-xs text-white focus:outline-none" />)}
                     <input
                       type="password"
                       inputMode="numeric"

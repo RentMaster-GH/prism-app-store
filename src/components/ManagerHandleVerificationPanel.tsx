@@ -77,7 +77,7 @@ export const ManagerHandleVerificationPanel: React.FC = () => {
   };
 
   useEffect(() => {
-    if (secret) fetchHandles(secret, "");
+    if (secret) fetchHandles(secret, ""); fetchSmsAnalytics(secret);
   }, []);
 
   const reviewApplication = async (reqId: number, decision: "APPROVED" | "REJECTED", handleLabel: string) => {
@@ -197,6 +197,17 @@ export const ManagerHandleVerificationPanel: React.FC = () => {
   const [resetTargetPhone, setResetTargetPhone] = useState("");
   const [resetTargetPin, setResetTargetPin] = useState("");
   const [resettingPin, setResettingPin] = useState(false);
+  const [smsStats, setSmsStats] = useState<any>(null);
+  const fetchSmsAnalytics = async (sec: string) => {
+    if (!sec.trim()) return;
+    try {
+      const r = await fetch(`${apiBase}/public/sms/admin/analytics`, {
+        headers: { "x-admin-secret": sec.trim() },
+      });
+      const d = await r.json();
+      if (r.ok && d.ok) setSmsStats(d);
+    } catch {}
+  };
 
   const resetUserHandlePin = async () => {
     const activeSec = secret.trim() || prompt("Enter Prism App Store Manager Secret:") || "";
@@ -254,7 +265,7 @@ export const ManagerHandleVerificationPanel: React.FC = () => {
           />
           <button
             type="button"
-            onClick={() => fetchHandles(secret, query)}
+            onClick={() => { fetchHandles(secret, query); fetchSmsAnalytics(secret); }}
             className="h-8 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Load Handles
@@ -262,6 +273,43 @@ export const ManagerHandleVerificationPanel: React.FC = () => {
         </div>
       </div>
 
+
+
+      {/* SoulSMS Gateway & Revenue Telemetry Card */}
+      {smsStats && (
+        <div className="p-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/35 space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-emerald-300">📡 SoulSMS Gateway &amp; Revenue Telemetry</span>
+            <span className={`text-[11px] font-bold ${smsStats.modemOnline ? "text-emerald-400" : "text-amber-400"}`}>
+              {smsStats.modemOnline
+                ? `🟢 SIM Modem Online (${smsStats.modemLastSeenAgoSec ?? 0}s ago)`
+                : "🟡 SIM Modem Standby / Offline"}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center pt-1">
+            <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div className="text-[10px] text-slate-400">Active API Keys</div>
+              <div className="text-xs font-extrabold text-white">{smsStats.activeKeys}</div>
+            </div>
+            <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div className="text-[10px] text-slate-400">SMS Dispatched</div>
+              <div className="text-xs font-extrabold text-sky-300">{smsStats.totalDispatched}</div>
+            </div>
+            <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div className="text-[10px] text-slate-400">SIM Delivered</div>
+              <div className="text-xs font-extrabold text-emerald-300">{smsStats.simDelivered}</div>
+            </div>
+            <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div className="text-[10px] text-slate-400">Queued</div>
+              <div className="text-xs font-extrabold text-amber-300">{smsStats.queued}</div>
+            </div>
+            <div className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 col-span-2 sm:col-span-1">
+              <div className="text-[10px] text-slate-400">SOUL Revenue</div>
+              <div className="text-xs font-extrabold text-amber-400">{Number(smsStats.soulRevenue || 0).toLocaleString()} SOUL</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Manager User @Handle PIN Reset Card */}
       <div className="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/40 space-y-2">

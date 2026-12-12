@@ -213,7 +213,7 @@ export const ManagerHandleVerificationPanel: React.FC = () => {
     try {
       const r = await fetch(`${apiBase}/public/soulpay/manager/reset-handle-pin`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-manager-password": activeSec },
+        headers: { "Content-Type": "application/json", "x-admin-secret": activeSec, "x-manager-password": activeSec },
         body: JSON.stringify({ handle: h, phone: ph, newPin: p }),
       });
       const d = await r.json().catch(() => ({}));

@@ -25,6 +25,51 @@ export const SovereignSsoBadge: React.FC = () => {
   const [confirmPin, setConfirmPin] = useState("");
   const [pinMsg, setPinMsg] = useState("");
   const [pinSaving, setPinSaving] = useState(false);
+  const [showForgotPin, setShowForgotPin] = useState(false);
+  const [resetPhoneOrKey, setResetPhoneOrKey] = useState("");
+  const [resetNewPin, setResetNewPin] = useState("");
+  const [resettingUserPin, setResettingUserPin] = useState(false);
+  const [resetUserMsg, setResetUserMsg] = useState("");
+
+  const handleUserForgotPinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const h = handleInput.trim();
+    const proof = resetPhoneOrKey.trim();
+    const np = resetNewPin.trim();
+    if (!h || !proof || np.length < 4) {
+      setResetUserMsg("⚠️ Enter your @handle, registered phone (or Recovery Key), and a 4–6 digit new PIN.");
+      return;
+    }
+    setResettingUserPin(true);
+    setResetUserMsg("");
+    try {
+      const isKey = /^SOV-/i.test(proof);
+      const r = await fetch(`${apiBase}/public/soulpay/wallet/reset-pin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          handle: h,
+          phone: isKey ? "" : proof,
+          recoveryKey: isKey ? proof : "",
+          newPin: np,
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) {
+        setResetUserMsg("❌ " + (d.error || "Could not verify phone number or Recovery Key."));
+        return;
+      }
+      setResetUserMsg("✅ PIN reset! Unlocking your @handle...");
+      setPinInput(np);
+      setResetPhoneOrKey("");
+      setResetNewPin("");
+      setTimeout(() => { setShowForgotPin(false); setResetUserMsg(""); }, 1500);
+    } catch {
+      setResetUserMsg("❌ Network error resetting PIN.");
+    } finally {
+      setResettingUserPin(false);
+    }
+  };
   const [showVerifyApplyModal, setShowVerifyApplyModal] = useState(false);
   const [verifyRole, setVerifyRole] = useState("Individual Creator");
   const [verifyNote, setVerifyNote] = useState("");
@@ -474,6 +519,51 @@ export const SovereignSsoBadge: React.FC = () => {
             >
               {submitting ? "⏳ Verifying..." : mode === "create" ? "✅ Claim Unique @Handle" : "🔓 Unlock @Handle"}
             </button>
+            {mode !== "create" && (
+              <div className="pt-1 border-t border-slate-800/80">
+                <button
+                  type="button"
+                  onClick={() => { setShowForgotPin(!showForgotPin); setResetUserMsg(""); }}
+                  className="w-full py-1.5 rounded-lg bg-amber-950/50 hover:bg-amber-900/60 border border-amber-500/40 text-amber-200 font-bold text-[11px] cursor-pointer"
+                >
+                  {showForgotPin ? "▲ Hide PIN Reset" : "🔑 Forgot PIN? Reset with Phone or Recovery Key"}
+                </button>
+                {showForgotPin && (
+                  <div className="mt-2.5 p-2.5 rounded-xl bg-slate-950 border border-amber-500/40 space-y-2">
+                    <p className="text-[11px] text-slate-300 leading-snug">
+                      Enter your <strong>registered phone number</strong> (or 12-char Recovery Key) and choose a new PIN:
+                    </p>
+                    <input
+                      type="text"
+                      value={resetPhoneOrKey}
+                      onChange={(e) => setResetPhoneOrKey(e.target.value)}
+                      placeholder="Registered Phone (+233...) or SOV-XXXX-..."
+                      className="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+                    />
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={resetNewPin}
+                      onChange={(e) => setResetNewPin(e.target.value)}
+                      placeholder="New 4–6 Digit PIN"
+                      className="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/50 text-xs text-white focus:outline-none focus:border-emerald-400"
+                    />
+                    {resetUserMsg && (
+                      <p className="text-[11px] font-semibold text-amber-300 break-words">{resetUserMsg}</p>
+                    )}
+                    <button
+                      type="button"
+                      disabled={resettingUserPin}
+                      onClick={handleUserForgotPinSubmit}
+                      className="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-extrabold text-xs cursor-pointer"
+                    >
+                      {resettingUserPin ? "⏳ Resetting..." : "✅ Reset My PIN Now"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </form>
         </div>
       )}

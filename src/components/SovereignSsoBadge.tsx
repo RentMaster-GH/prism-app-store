@@ -31,6 +31,19 @@ export const SovereignSsoBadge: React.FC = () => {
   const [resettingUserPin, setResettingUserPin] = useState(false);
   const [resetUserMsg, setResetUserMsg] = useState("");
   const [claimPhoneInput, setClaimPhoneInput] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState("+233");
+  const formatIntlPhone = (raw: string) => {
+    const v = raw.trim();
+    if (!v || /^SOV-/i.test(v)) return v;
+    if (v.startsWith("+") || v.startsWith("00")) return v;
+    const d = v.replace(/\D/g, "").replace(/^0+/, "");
+    return d ? phoneCountryCode + d : "";
+  };
+  const COUNTRY_CODES = [
+    ["+233","🇬🇭 +233"],["+234","🇳🇬 +234"],["+44","🇬🇧 +44"],["+1","🇺🇸 +1"],
+    ["+27","🇿🇦 +27"],["+254","🇰🇪 +254"],["+225","🇨🇮 +225"],["+228","🇹🇬 +228"],
+    ["+49","🇩🇪 +49"],["+33","🇫🇷 +33"],["+971","🇦🇪 +971"]
+  ];
   const [claimOtpInput, setClaimOtpInput] = useState("");
   const [claimOtpSent, setClaimOtpSent] = useState(false);
   const [claimOtpHint, setClaimOtpHint] = useState("");
@@ -38,7 +51,7 @@ export const SovereignSsoBadge: React.FC = () => {
   const [resetOtpSent, setResetOtpSent] = useState(false);
 
   const sendOwnerPhoneOtp = async (purpose: "claim" | "reset") => {
-    const ph = (purpose === "claim" ? claimPhoneInput : resetPhoneOrKey).trim();
+    const ph = formatIntlPhone(purpose === "claim" ? claimPhoneInput : resetPhoneOrKey);
     const h = handleInput.trim();
     if (!ph || ph.replace(/\D/g, "").length < 9) {
       const msg = "⚠️ Enter a valid mobile number (e.g. +23324XXXXXXX) first.";
@@ -89,7 +102,7 @@ export const SovereignSsoBadge: React.FC = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           handle: h,
-          phone: isKey ? "" : proof,
+          phone: isKey ? "" : formatIntlPhone(proof),
           recoveryKey: isKey ? proof : "",
           otpCode: resetOtpInput.trim(),
           newPin: np,
@@ -380,7 +393,7 @@ export const SovereignSsoBadge: React.FC = () => {
       const r = await fetch(`${apiBase}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ handle: clean, pin: pinInput.trim(), fullName: clean, phone: claimPhoneInput.trim(), phoneOtp: claimOtpInput.trim() }),
+        body: JSON.stringify({ handle: clean, pin: pinInput.trim(), fullName: clean, phone: formatIntlPhone(claimPhoneInput), phoneOtp: claimOtpInput.trim() }),
       });
       const d = await r.json();
       if (!r.ok) {
@@ -551,6 +564,7 @@ export const SovereignSsoBadge: React.FC = () => {
                   <span className="text-[10px] text-slate-400">Prevents spoofing</span>
                 </div>
                 <div className="flex gap-1.5">
+                  <select value={phoneCountryCode} onChange={(e) => setPhoneCountryCode(e.target.value)} className="px-1.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold cursor-pointer">{COUNTRY_CODES.map(([code, label]) => (<option key={code} value={code}>{label}</option>))}</select>
                   <input type="tel" value={claimPhoneInput} onChange={(e) => { setClaimPhoneInput(e.target.value); setClaimOtpSent(false); }} placeholder="+233 24 XXX XXXX" className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400" />
                   <button type="button" onClick={() => sendOwnerPhoneOtp("claim")} className="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] cursor-pointer whitespace-nowrap">{claimOtpSent ? "Resend" : "Verify #"}</button>
                 </div>
@@ -589,6 +603,7 @@ export const SovereignSsoBadge: React.FC = () => {
                       Enter your <strong>registered phone number</strong> (or 12-char Recovery Key) and choose a new PIN:
                     </p>
                     <div className="flex gap-1.5">
+                      <select value={phoneCountryCode} onChange={(e) => setPhoneCountryCode(e.target.value)} className="px-1.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white font-bold cursor-pointer">{COUNTRY_CODES.map(([code, label]) => (<option key={code} value={code}>{label}</option>))}</select>
                       <input type="text" value={resetPhoneOrKey} onChange={(e) => { setResetPhoneOrKey(e.target.value); setResetOtpSent(false); }} placeholder="Registered Phone (+233...) or SOV-XXXX-..." className="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400" />
                       {!/^SOV-/i.test(resetPhoneOrKey.trim()) && (<button type="button" onClick={() => sendOwnerPhoneOtp("reset")} className="px-2.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-slate-950 font-extrabold text-[11px] cursor-pointer whitespace-nowrap">{resetOtpSent ? "Resend" : "Send Code"}</button>)}
                     </div>
